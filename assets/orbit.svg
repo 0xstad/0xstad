@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="340" viewBox="0 0 1080 340" role="img" aria-labelledby="title">
-  <title id="title">0xstad. I build trading systems.</title>
+  <title id="title">0xstad. I build trading systems and put ASCII in orbit.</title>
   <defs>
     <radialGradient id="sky" cx="72%" cy="50%" r="74%">
       <stop stop-color="#381575"/>
@@ -99,7 +99,7 @@
     <use href="#spark" transform="translate(531 197) scale(0.47)" fill="#ad79ff"/>
     <use href="#spark" transform="translate(918 302) scale(0.7)" fill="#ad79ff"/>
   </g>
-  <g transform="translate(80 87) scale(.86)" fill="none" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(80 68) scale(.86)" fill="none" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
     <g stroke="#b38aff">
       <rect x="4" y="4" width="56" height="91" rx="28"/>
       <circle cx="32" cy="49.5" r="5.6" fill="#b38aff" stroke="none"/>
@@ -114,8 +114,9 @@
     <path stroke="#aa76ff" stroke-linecap="butt" d="M439 94H481"/>
   </g>
   <g font-family="Menlo,Consolas,monospace" font-size="28">
-    <text x="81" y="222" fill="#c29aff"><tspan font-weight="bold">&gt;</tspan> whoami</text>
-    <text x="81" y="262" fill="#f3eaff">I build trading systems.</text>
+    <text x="81" y="194" fill="#c29aff"><tspan font-weight="bold">&gt;</tspan> whoami</text>
+    <text x="81" y="232" fill="#f3eaff">I build trading systems</text>
+    <text x="81" y="269" fill="#f3eaff">and put ASCII in orbit.</text>
   </g>
   <g class="planet">
     <circle cx="799" cy="170" r="124" fill="#190d35"/>
