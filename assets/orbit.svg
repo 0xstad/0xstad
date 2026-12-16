@@ -22,10 +22,6 @@
       <stop stop-color="#fff"/><stop offset=".27" stop-color="#e7bdff" stop-opacity=".76"/><stop offset="1" stop-color="#9d4eff" stop-opacity="0"/>
     </radialGradient>
     <style>
-      @keyframes hover {
-        0%, 100% { transform: translateY(5px); }
-        50% { transform: translateY(-5px); }
-      }
       @keyframes twinkle { 0%,100% { opacity:.35 } 50% { opacity:1 } }
       @keyframes orbit {
         0% { transform: translate(216.2px,-78.4px); opacity: 1; }
@@ -70,9 +66,12 @@
         97.5% { transform: translate(216.3px,-69.8px); opacity: 1; }
         100% { transform: translate(216.2px,-78.4px); opacity: 1; }
       }
+      .grains { display: none; }
       .moon { transform:translate(216.2px,-78.4px); }
       @media (prefers-reduced-motion: no-preference) {
-        .planet { animation: hover 8s ease-in-out infinite; }
+        .planet tspan { opacity: .68; }
+        .grains { display: inline; }
+        .grains text { animation: orbit var(--period) linear var(--delay) infinite; }
         .moon { animation: orbit 14s linear -8s infinite; }
         .stars use { animation: twinkle 5s ease-in-out infinite; }
         .stars use:nth-of-type(2n) { animation-delay:-1.8s; }
@@ -157,6 +156,38 @@
       <text x="531.49" y="297.95" textLength="535.02" lengthAdjust="spacingAndGlyphs" fill="url(#surface)">                                                    ++==+=+                                                    </text>
     </g>
     <g transform="translate(799 170)">
+      <!-- Scale the same orbit to each ring. Negative delays spread the glyphs along it. -->
+      <g class="grains" font-family="Menlo,Consolas,monospace" font-weight="bold" font-size="12" text-anchor="middle" stroke="#351660" stroke-width="2" paint-order="stroke">
+        <g transform="scale(.84)" style="--period: 17s" fill="#fff4ff">
+          <text y="3" style="--delay: -0.3s">@</text>
+          <text y="3" style="--delay: -0.5s">+</text>
+          <text y="3" style="--delay: -2.4s">#</text>
+          <text y="3" style="--delay: -4s">*</text>
+          <text y="3" style="--delay: -5.8s">+</text>
+          <text y="3" style="--delay: -6.1s">%</text>
+          <text y="3" style="--delay: -7.7s">#</text>
+          <text y="3" style="--delay: -9s">+</text>
+          <text y="3" style="--delay: -10.6s">*</text>
+          <text y="3" style="--delay: -11.9s">@</text>
+          <text y="3" style="--delay: -12.1s">#</text>
+          <text y="3" style="--delay: -13.5s">%</text>
+          <text y="3" style="--delay: -15.8s">+</text>
+        </g>
+        <g transform="scale(1.08)" style="--period: 24s" fill="#e9caff">
+          <text y="3" style="--delay: -1s">+</text>
+          <text y="3" style="--delay: -3.7s">*</text>
+          <text y="3" style="--delay: -6s">#</text>
+          <text y="3" style="--delay: -8.5s">+</text>
+          <text y="3" style="--delay: -11.6s">%</text>
+          <text y="3" style="--delay: -12s">*</text>
+          <text y="3" style="--delay: -14s">+</text>
+          <text y="3" style="--delay: -16.3s">#</text>
+          <text y="3" style="--delay: -18s">+</text>
+          <text y="3" style="--delay: -20.4s">@</text>
+          <text y="3" style="--delay: -20.7s">*</text>
+          <text y="3" style="--delay: -22.5s">+</text>
+        </g>
+      </g>
       <g class="moon">
         <circle r="20" fill="url(#light)"/>
         <use href="#spark" transform="scale(1.35)" fill="#fff"/>
