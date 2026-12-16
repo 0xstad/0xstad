@@ -1,1 +1,1 @@
-![0xstad beside a purple ringed planet drawn in ASCII](assets/orbit.svg)
+![0xstad. I build trading systems.](assets/orbit.svg)
