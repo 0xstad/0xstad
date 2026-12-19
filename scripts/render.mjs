@@ -1,8 +1,8 @@
-// Run with Node.js, @napi-rs/canvas 1.2.1, Menlo and libwebp's webpmux.
+// Run with Node.js, @napi-rs/canvas 1.2.1, Menlo, avifenc and webpmux.
 // npm install --no-save --package-lock=false @napi-rs/canvas@1.2.1
 // node scripts/render.mjs
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -468,40 +468,60 @@ function draw(t) {
   radial(455, 164, 20, "169,119,255", 0.5 + 0.25 * cos(6 * u));
 }
 
-// The first frame includes the bio. Later frames replace the animated area
-// without blending partially transparent pixels into the previous frame.
 const assets = fileURLToPath(new URL("../assets/", import.meta.url));
-const scratch = mkdtempSync(join(tmpdir(), "orbit-"));
+const hd = createCanvas(1728, 592);
 const full = createCanvas(864, 296);
-const offset = 336;
-const right = createCanvas(full.width - offset, full.height);
-const args = [];
+// The first WebP frame includes the bio. Only the right side changes after that.
+const right = createCanvas(full.width - 336, full.height);
+
+function resizeFrame(target, width) {
+  const ctx = target.getContext("2d");
+  ctx.clearRect(0, 0, target.width, target.height);
+  ctx.save();
+  ctx.imageSmoothingQuality = "high";
+  ctx.translate(target.width - width, 0);
+  ctx.beginPath();
+  ctx.roundRect(0, 0, width, target.height, (14 * width) / full.width);
+  ctx.clip();
+  ctx.drawImage(canvas, 0, 0, width, target.height);
+  ctx.restore();
+}
+
+const scratch = mkdtempSync(join(tmpdir(), "orbit-"));
+const avifFrames = [];
+const webpArgs = [];
 try {
   for (let i = 0; i < (duration * 1000) / frameMs; i++) {
     draw((i * frameMs) / 1000);
     lettering();
+
+    resizeFrame(hd, hd.width);
+    const png = join(scratch, i + ".png");
+    writeFileSync(png, hd.toBuffer("image/png"));
+    avifFrames.push(png);
+
     const target = i === 0 ? full : right;
-    const left = full.width - target.width;
-    const ctx = target.getContext("2d");
-    ctx.clearRect(0, 0, target.width, target.height);
-    ctx.save();
-    ctx.imageSmoothingQuality = "high";
-    ctx.translate(-left, 0);
-    ctx.beginPath();
-    ctx.roundRect(0, 0, full.width, full.height, 14);
-    ctx.clip();
-    ctx.drawImage(canvas, 0, 0, full.width, full.height);
-    ctx.restore();
-    if (i === 0) writeFileSync(join(assets, "orbit.png"), full.toBuffer("image/png"));
+    resizeFrame(target, full.width);
     const frame = join(scratch, i + ".webp");
     writeFileSync(frame, target.toBuffer("image/webp", i === 0 ? 95 : 70));
-    args.push("-frame", frame, "+" + frameMs + "+" + left + "+0+0-b");
+    webpArgs.push("-frame", frame, "+" + frameMs + "+" + (full.width - target.width) + "+0+0-b");
   }
+
   execFileSync(
-    "webpmux",
-    [...args, "-loop", "0", "-bgcolor", "0,0,0,0", "-o", join(assets, "orbit.webp")],
+    "avifenc",
+    [
+      "--fps", String(1000 / frameMs), "--repetition-count", "infinite",
+      "-s", "6", "-q", "52", "--qalpha", "95", "-y", "420",
+      ...avifFrames, join(assets, "orbit.avif"),
+    ],
     { stdio: "inherit" },
   );
+  execFileSync(
+    "webpmux",
+    [...webpArgs, "-loop", "0", "-bgcolor", "0,0,0,0", "-o", join(assets, "orbit.webp")],
+    { stdio: "inherit" },
+  );
+  copyFileSync(avifFrames[0], join(assets, "orbit.png"));
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
